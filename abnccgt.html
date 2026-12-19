@@ -1,516 +1,87 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>الإشعارات</title>
+<title>إعلانات المالك — abnccgt</title>
 <style>
-  :root[data-theme="dark"]{
-    --bg:#090d16; --card:#111827; --card-2:#172033; --text:#f1f5f9; --muted:#94a3b8;
-    --line:#1f2937; --accent:#3b82f6; --ok:#10b981; --sec:#ef4444; --sheet:#0f172a;
-    --shadow:0 12px 30px rgba(0,0,0,.35);
-  }
-  :root[data-theme="light"]{
-    --bg:#f4f6fa; --card:#ffffff; --card-2:#eef2f7; --text:#0f172a; --muted:#64748b;
-    --line:#e2e8f0; --accent:#2563eb; --ok:#059669; --sec:#dc2626; --sheet:#ffffff;
-    --shadow:0 10px 26px rgba(15,23,42,.08);
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
-    padding:20px 14px 48px;
-  }
-  .wrap{max-width:600px; margin:0 auto;}
-
-  .topbar{
-    position:sticky; top:0; z-index:20;
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:10px 4px 14px;
-    background:linear-gradient(to bottom, var(--bg) 78%, transparent);
-  }
-  .title-wrap{display:flex; align-items:center; gap:10px;}
-  .title-wrap h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-.2px;}
-  .badge{
-    font-size:11px; font-weight:800; color:#fff; background:var(--accent);
-    padding:2px 8px; border-radius:999px; min-width:22px; text-align:center;
-  }
-  .badge.zero{display:none;}
-  .ghost-btn{
-    border:1px solid var(--line); background:var(--card); color:var(--text);
-    border-radius:999px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;
-  }
-
-  .banner{
-    display:none; align-items:center; justify-content:space-between; gap:10px;
-    background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-    border-radius:16px; padding:11px 14px; margin-bottom:12px; box-shadow:var(--shadow);
-    font-size:13px; font-weight:700;
-  }
-  .banner.show{display:flex;}
-  .banner-x{border:none; background:var(--card-2); color:var(--text); border-radius:999px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer;}
-
-  .filters{display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:2px;}
-  .chip{
-    border:1px solid var(--line); background:var(--card); color:var(--muted);
-    border-radius:999px; padding:6px 13px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
-  }
-  .chip.active{background:var(--text); color:var(--bg); border-color:var(--text);}
-
-  .list{display:flex; flex-direction:column; gap:10px;}
-  .card{
-    position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
-    display:flex; gap:12px; align-items:flex-start;
-    background:var(--card); border:1px solid var(--line); border-radius:18px;
-    padding:14px 15px; cursor:pointer; transition:transform .14s ease, border-color .15s ease;
-  }
-  .card.pressing{transform:scale(.982); border-color:var(--accent);}
-  .card.unread{border-color:color-mix(in srgb, var(--accent) 45%, var(--line));}
-  .card.prio-sec.unread{border-color:color-mix(in srgb, var(--sec) 55%, var(--line));}
-
-  .ico{
-    flex:0 0 40px; width:40px; height:40px; border-radius:13px;
-    display:grid; place-items:center; font-size:17px; font-weight:800;
-    background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent);
-  }
-  .ico.sec{background:color-mix(in srgb, var(--sec) 14%, transparent); color:var(--sec);}
-  .ico.info{background:color-mix(in srgb, var(--ok) 14%, transparent); color:var(--ok);}
-
-  .content{flex:1; min-width:0;}
-  .row-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;}
-  .subject{
-    font-size:14px; font-weight:800; display:flex; align-items:center; gap:6px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .new-dot{width:8px; height:8px; border-radius:50%; background:var(--accent); flex:0 0 8px;}
-  .prio-sec .new-dot{background:var(--sec);}
-  .time{font-size:11px; color:var(--muted); flex:0 0 auto;}
-  .text{font-size:13px; line-height:1.7; color:var(--muted); white-space:pre-line; word-break:break-word;}
-  .card.unread .text{color:var(--text);}
-
-  .footer-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px;}
-  .meta-tags{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
-  .tag{font-size:11px; font-weight:700; color:var(--muted); background:var(--card-2); padding:3px 9px; border-radius:999px;}
-  .tag.fresh{color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, transparent);}
-  .visit-link{
-    border:none; background:color-mix(in srgb, var(--accent) 13%, transparent);
-    color:var(--accent); font-size:11px; font-weight:800; padding:4px 11px;
-    border-radius:999px; cursor:pointer;
-  }
-
-  .empty{
-    text-align:center; padding:48px 18px; color:var(--muted); font-size:13px;
-    background:var(--card); border:1px dashed var(--line); border-radius:18px;
-  }
-
-  .backdrop{
-    position:fixed; inset:0; z-index:50; display:none; align-items:flex-end; justify-content:center;
-    background:rgba(2,6,23,.52); backdrop-filter:blur(3px); padding:12px;
-  }
-  .backdrop.open{display:flex;}
-  .sheet{
-    width:100%; max-width:520px; background:var(--sheet); border:1px solid var(--line);
-    border-radius:22px; padding:10px; box-shadow:var(--shadow);
-  }
-  .sheet-head{padding:8px 12px 10px; border-bottom:1px solid var(--line); margin-bottom:6px;}
-  .sheet-title{font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .sheet-sub{font-size:11px; color:var(--muted); margin-top:2px;}
-  .action{
-    width:100%; text-align:right; border:none; background:transparent; color:var(--text);
-    padding:12px 14px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer;
-    display:flex; align-items:center; justify-content:space-between;
-  }
-  .action:hover{background:var(--card-2);}
-  .action.danger{color:var(--sec);}
-  .action[hidden]{display:none;}
-  .cancel{margin-top:4px; border-top:1px solid var(--line); border-radius:14px; justify-content:center; color:var(--muted);}
-
-  .mini-toast{
-    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
-    z-index:70; opacity:0; pointer-events:none; transition:all .2s ease;
-    background:var(--text); color:var(--bg); padding:9px 16px; border-radius:999px;
-    font-size:12px; font-weight:800; box-shadow:var(--shadow);
-  }
-  .mini-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  body{margin:0;background:#f8fafc;color:#0f172a;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;padding:28px 14px;}
+  .wrap{max-width:640px;margin:0 auto;}
+  h1{margin:0 0 6px;font-size:20px;font-weight:800;}
+  p{margin:0 0 18px;font-size:12px;color:#64748b;}
+  .card{background:#fff;border:1px solid #e2e8f0;border-right:4px solid #2563eb;border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+  .card.sec{border-right-color:#dc2626;}
+  .card.info{border-right-color:#059669;}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+  .title{font-size:14px;font-weight:800;}
+  .date{font-size:11px;color:#64748b;}
+  .body{font-size:13px;line-height:1.75;white-space:pre-line;}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar">
-    <div class="title-wrap">
-      <h1>الإشعارات</h1>
-      <span id="unreadBadge" class="badge zero">0</span>
-    </div>
-    <button type="button" id="markAllBtn" class="ghost-btn">تحديد الكل كمقروء</button>
-  </div>
-
-  <div id="banner" class="banner">
-    <span id="bannerText"></span>
-    <button type="button" id="bannerClose" class="banner-x">إخفاء</button>
-  </div>
-
-  <div class="filters">
-    <button type="button" class="chip active" data-t="all">الكل</button>
-    <button type="button" class="chip" data-t="تحديث">تحديثات</button>
-    <button type="button" class="chip" data-t="أمن">أمان</button>
-    <button type="button" class="chip" data-t="خبر">أخبار</button>
-  </div>
-
-  <div id="list" class="list"></div>
+  <h1>إعلانات وتحديثات التطبيق</h1>
+  <p>مصدر الإعلانات الرسمي (abnccgt.html) — قراءة فقط.</p>
+  <div id="list"></div>
 </div>
 
-<div id="sheetBackdrop" class="backdrop" role="dialog" aria-modal="true">
-  <div class="sheet">
-    <div class="sheet-head">
-      <div id="sheetTitle" class="sheet-title"></div>
-      <div id="sheetSub" class="sheet-sub">إجراءات الإشعار</div>
-    </div>
-    <button type="button" id="actVisit" class="action" hidden><span>زيارة</span><span>↗</span></button>
-    <button type="button" id="actCopy" class="action"><span>نسخ</span><span>⧉</span></button>
-    <button type="button" id="actShare" class="action"><span>مشاركة</span><span>↥</span></button>
-    <button type="button" id="actDelete" class="action danger"><span>حذف</span><span>✕</span></button>
-    <button type="button" id="actCancel" class="action cancel">إلغاء</button>
-  </div>
-</div>
-
-<div id="miniToast" class="mini-toast"></div>
+<script id="announcements-data" type="application/json">
+{
+  "version": 2,
+  "updatedAt": "2026-12-19",
+  "items": [
+    {
+      "id": "2026-12-19-06",
+      "type": "تحديث مهم",
+      "date": "2026-12-19",
+      "title": "تفعيل الروابط المخفية والإشعارات الفورية",
+      "body": "أصبحت الإشعارات الجديدة تظهر في الأعلى مع إمكانية الزيارة المباشرة دون عرض الرابط في النص.",
+      "url": "https://abdhabdlihmohmad-eng.github.io/abdh1-site/"
+    },
+    {
+      "id": "2026-12-19-05",
+      "type": "تحديث مهم",
+      "date": "2026-12-19",
+      "title": "اختبار الجلب التلقائي من abnccgt.html",
+      "body": "إذا ظهر هذا الإشعار بعد فتح abnccak.html فهذا يعني أن الجلب التلقائي من GitHub يعمل بنجاح."
+    },
+    {
+      "id": "2026-12-19-02",
+      "type": "تنبيه أمني",
+      "date": "2026-12-19",
+      "title": "أهمية النسخة الاحتياطية المشفّرة",
+      "body": "يُنصح بتصدير نسخة احتياطية مشفّرة من الإعدادات والاحتفاظ بها في مكان آمن."
+    },
+    {
+      "id": "2026-12-19-03",
+      "type": "أمان",
+      "date": "2026-12-19",
+      "title": "حماية عرض البذرة والمفتاح الخاص",
+      "body": "تُخفى الأسرار افتراضياً ولا تُعرض لأي محفظة محفوظة إلا بعد تأكيد كلمة مرور الخزنة."
+    }
+  ]
+}
+</script>
 
 <script>
-const $ = (id) => document.getElementById(id);
-
-const RAW_SOURCES = [
-  "https://raw.githubusercontent.com/abdhabdlihmohmad-eng/abdh1-site/main/abnccgt.html",
-  "https://abdhabdlihmohmad-eng.github.io/abdh1-site/abnccgt.html",
-  "./abnccgt.html",
-  "https://raw.githubusercontent.com/abdhabdlihmohmad-eng/abdh1-site/main/announcements.json",
-  "https://abdhabdlihmohmad-eng.github.io/abdh1-site/announcements.json",
-  "./announcements.json"
-];
-
-const CACHE_KEY   = "owner_news_cache_v2";
-const READ_KEY    = "owner_news_read_ids_v2";
-const SEEN_KEY    = "owner_news_seen_ids_v2";
-const DELETED_KEY = "owner_news_deleted_ids_v2";
-const POLL_MS     = 90000;
-
-let filterType = "all";
-let syncing = false;
-let activeItem = null;
-let toastTimer = null;
-
-const EMBEDDED_ITEMS = [
-  { id: "local-01", type: "تحديث مهم", date: "2026-12-19", title: "التحديثات تصل تلقائياً في الأعلى", body: "يتم التحقق من التحديثات الجديدة وتخزينها محلياً. اضغط مطولاً على أي إشعار للنسخ أو المشاركة أو الحذف." },
-  { id: "local-02", type: "تنبيه أمني", date: "2026-12-19", title: "حماية الخزنة المحلية", body: "تُحفظ بياناتك محلياً، ويُنصح بالاحتفاظ بنسخة احتياطية مشفّرة في مكان آمن." }
-];
-
-function applyVaultTheme() {
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   try {
-    const t = localStorage.getItem("vault_theme");
-    const v = t === "dark" || t === "light"
-      ? t
-      : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", v);
-  } catch {}
-}
-applyVaultTheme();
-window.addEventListener("storage", (e) => { if (e.key === "vault_theme") applyVaultTheme(); render(); });
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const itemLink = (n) => (n && (n.url || n.link)) ? String(n.url || n.link) : "";
-
-function safeUrl(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  try {
-    const u = new URL(s, location.href);
-    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
-  } catch { return ""; }
-}
-
-const loadSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); } };
-const saveSet = (k, s) => { try { localStorage.setItem(k, JSON.stringify([...s])); } catch {} };
-
-function loadItems() {
-  const deleted = loadSet(DELETED_KEY);
-  try {
-    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-    if (raw && Array.isArray(raw.items) && raw.items.length) {
-      return { items: raw.items.filter(n => !deleted.has(String(n.id || ""))), syncedAt: raw.syncedAt || null };
-    }
-  } catch {}
-  return { items: EMBEDDED_ITEMS.filter(n => !deleted.has(n.id)), syncedAt: null };
-}
-
-function saveItems(items, syncedAt) {
-  const deleted = loadSet(DELETED_KEY);
-  const clean = items.filter(n => !deleted.has(String(n.id || "")));
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ items: clean, syncedAt: syncedAt || Date.now() })); } catch {}
-}
-
-function showMiniToast(text) {
-  const el = $("miniToast");
-  el.textContent = text;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-}
-
-function showBanner(text) {
-  $("bannerText").textContent = text;
-  $("banner").classList.add("show");
-}
-$("bannerClose").onclick = () => $("banner").classList.remove("show");
-
-function notifyNew(newItems) {
-  if (!newItems.length) return;
-  const text = newItems.length === 1
-    ? `إشعار جديد: ${newItems[0].title || "إعلان"}`
-    : `وصلك ${newItems.length} إشعارات جديدة`;
-  showBanner(text);
-  if ("Notification" in window && Notification.permission === "granted") {
-    newItems.slice(0, 2).forEach(n => {
-      try { new Notification(n.title || "إشعار جديد", { body: n.body || "" }); } catch {}
-    });
+    const data = JSON.parse(document.getElementById("announcements-data").textContent);
+    const items = Array.isArray(data.items) ? data.items : [];
+    document.getElementById("list").innerHTML = items.map(n => {
+      const t = String(n.type || "");
+      const cls = t.includes("أمن") ? "sec" : t.includes("خبر") ? "info" : "";
+      return `<div class="card ${cls}">
+        <div class="top"><span class="title">${esc(n.title)}</span><span class="date">${esc(n.date)}</span></div>
+        <div class="body">${esc(n.body)}</div>
+      </div>`;
+    }).join("");
+  } catch {
+    document.getElementById("list").textContent = "تعذر قراءة قائمة الإعلانات.";
   }
-}
-
-function kind(type) {
-  const t = String(type || "");
-  if (t.includes("أمن")) return { cls: "sec", ico: "🛡", label: "أمان", prio: 0 };
-  if (t.includes("خبر")) return { cls: "info", ico: "✦", label: "خبر", prio: 2 };
-  return { cls: "upd", ico: "🔔", label: "تحديث", prio: 1 };
-}
-
-function openSheet(item) {
-  activeItem = item;
-  $("sheetTitle").textContent = item.title || "إشعار";
-  $("sheetSub").textContent = item.date || "";
-  $("actVisit").hidden = !safeUrl(itemLink(item));
-  $("sheetBackdrop").classList.add("open");
-}
-function closeSheet() {
-  $("sheetBackdrop").classList.remove("open");
-  activeItem = null;
-}
-
-$("actCancel").onclick = closeSheet;
-$("sheetBackdrop").onclick = (e) => { if (e.target === $("sheetBackdrop")) closeSheet(); };
-
-$("actVisit").onclick = () => {
-  if (!activeItem) return;
-  const url = safeUrl(itemLink(activeItem));
-  closeSheet();
-  if (url) window.open(url, "_blank", "noopener,noreferrer");
-};
-
-$("actCopy").onclick = async () => {
-  if (!activeItem) return;
-  const txt = `${activeItem.title || ""}\n${activeItem.body || ""}`.trim();
-  closeSheet();
-  try { await navigator.clipboard.writeText(txt); showMiniToast("تم النسخ"); }
-  catch { showMiniToast("تعذر النسخ"); }
-};
-
-$("actShare").onclick = async () => {
-  if (!activeItem) return;
-  const title = activeItem.title || "إشعار";
-  const text = activeItem.body || "";
-  const url = safeUrl(itemLink(activeItem));
-  closeSheet();
-  if (navigator.share) {
-    try { await navigator.share({ title, text, ...(url ? { url } : {}) }); return; } catch {}
-  }
-  try { await navigator.clipboard.writeText(`${title}\n${text}`.trim()); showMiniToast("تم نسخ النص للمشاركة"); }
-  catch {}
-};
-
-$("actDelete").onclick = () => {
-  if (!activeItem) return;
-  const id = String(activeItem.id || "");
-  closeSheet();
-  if (!id) return;
-  const del = loadSet(DELETED_KEY);
-  del.add(id);
-  saveSet(DELETED_KEY, del);
-
-  const cur = loadItems();
-  const next = cur.items.filter(n => String(n.id || "") !== id);
-  saveItems(next, cur.syncedAt || Date.now());
-  render();
-  showMiniToast("تم الحذف");
-};
-
-function render() {
-  const { items } = loadItems();
-  const read = loadSet(READ_KEY);
-
-  const unreadCount = items.filter((n, i) => !read.has(String(n.id || `${n.title}-${i}`))).length;
-  const badge = $("unreadBadge");
-  badge.textContent = String(unreadCount);
-  badge.classList.toggle("zero", unreadCount === 0);
-
-  const rows = items.filter(n => filterType === "all" ? true : String(n.type || "").includes(filterType));
-  const list = $("list");
-  if (!rows.length) { list.innerHTML = `<div class="empty">لا توجد إشعارات حالياً</div>`; return; }
-
-  list.innerHTML = rows.map((n, i) => {
-    const id = String(n.id || `${n.title}-${i}`);
-    const unread = !read.has(id);
-    const k = kind(n.type);
-    const hasLink = !!safeUrl(itemLink(n));
-    return `
-      <article class="card ${unread ? "unread" : ""} ${k.prio === 0 ? "prio-sec" : ""}" data-id="${esc(id)}">
-        <div class="ico ${k.cls}">${k.ico}</div>
-        <div class="content">
-          <div class="row-top">
-            <div class="subject">${unread ? '<span class="new-dot"></span>' : ""}<span>${esc(n.title || "إعلان")}</span></div>
-            <span class="time">${esc(n.date || "")}</span>
-          </div>
-          <div class="text">${esc(n.body || "")}</div>
-          <div class="footer-row">
-            <div class="meta-tags">
-              <span class="tag">${k.label}</span>
-              ${unread ? '<span class="tag fresh">جديد</span>' : ""}
-            </div>
-            ${hasLink ? '<button type="button" class="visit-link" data-visit="1">زيارة</button>' : ""}
-          </div>
-        </div>
-      </article>`;
-  }).join("");
-
-  const byId = new Map(rows.map((n, i) => {
-    const id = String(n.id || `${n.title}-${i}`);
-    return [id, { ...n, id }];
-  }));
-
-  list.querySelectorAll(".visit-link").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const card = btn.closest(".card");
-      const item = byId.get(card?.dataset.id || "");
-      const url = safeUrl(item && itemLink(item));
-      if (url) window.open(url, "_blank", "noopener,noreferrer");
-    };
-  });
-
-  list.querySelectorAll(".card").forEach(card => {
-    const id = card.dataset.id;
-    const item = byId.get(id);
-    let timer = null;
-    let longFired = false;
-
-    const startPress = () => {
-      longFired = false;
-      card.classList.add("pressing");
-      timer = setTimeout(() => {
-        longFired = true;
-        card.classList.remove("pressing");
-        if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
-        if (item) openSheet(item);
-      }, 480);
-    };
-    const cancelPress = () => { clearTimeout(timer); card.classList.remove("pressing"); };
-
-    card.addEventListener("pointerdown", startPress);
-    card.addEventListener("pointerup", cancelPress);
-    card.addEventListener("pointerleave", cancelPress);
-    card.addEventListener("pointercancel", cancelPress);
-    card.addEventListener("contextmenu", (e) => { e.preventDefault(); cancelPress(); if (item) openSheet(item); });
-    card.addEventListener("click", () => {
-      if (longFired) { longFired = false; return; }
-      const r = loadSet(READ_KEY);
-      r.add(id);
-      saveSet(READ_KEY, r);
-      render();
-    });
-  });
-}
-
-$("markAllBtn").onclick = () => {
-  const { items } = loadItems();
-  const r = loadSet(READ_KEY);
-  items.forEach((n, i) => r.add(String(n.id || `${n.title}-${i}`)));
-  saveSet(READ_KEY, r);
-  render();
-  showMiniToast("تم تحديد الكل كمقروء");
-};
-
-document.querySelectorAll(".chip").forEach(b => {
-  b.onclick = () => {
-    filterType = b.dataset.t;
-    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
-    render();
-  };
-});
-
-function extractItems(text) {
-  const t = text.trim();
-  if (t.startsWith("{") || t.startsWith("[")) {
-    const p = JSON.parse(t);
-    return Array.isArray(p) ? p : (Array.isArray(p.items) ? p.items : []);
-  }
-  const m = t.match(/<script[^>]*id=["']announcements-data["'][^>]*>([\s\S]*?)<\/script>/i);
-  if (!m) throw new Error("no-data");
-  const p = JSON.parse(m[1].trim());
-  return Array.isArray(p) ? p : (Array.isArray(p.items) ? p.items : []);
-}
-
-async function fetchSource(url) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
-  try {
-    const sep = url.includes("?") ? "&" : "?";
-    const target = url.startsWith("./") ? url : `${url}${sep}t=${Date.now()}`;
-    const res = await fetch(target, { cache: "no-store", referrerPolicy: "no-referrer", signal: ctrl.signal });
-    if (!res.ok) throw new Error("HTTP");
-    const items = extractItems(await res.text());
-    if (!items.length) throw new Error("empty");
-    return items;
-  } finally { clearTimeout(timer); }
-}
-
-async function checkUpdates() {
-  if (syncing) return;
-  syncing = true;
-  try {
-    let remote = null;
-    for (const url of RAW_SOURCES) {
-      try { remote = await fetchSource(url); break; } catch {}
-    }
-    if (!remote) return;
-
-    const deleted = loadSet(DELETED_KEY);
-    const seen = loadSet(SEEN_KEY);
-    const prev = loadItems();
-    const hadSynced = !!prev.syncedAt;
-
-    const existingMap = new Map(prev.items.map((n, i) => [String(n.id || `${n.title}-${i}`), n]));
-    const freshTop = [];
-    const others = [];
-
-    remote.forEach((n, i) => {
-      const id = String(n.id || `${n.title}-${i}`);
-      if (deleted.has(id)) return;
-      const item = { ...n, id };
-      if (!seen.has(id)) { seen.add(id); freshTop.push(item); }
-      else { others.push(item); }
-      existingMap.delete(id);
-    });
-
-    const merged = [...freshTop, ...others, ...existingMap.values()];
-    saveSet(SEEN_KEY, seen);
-    saveItems(merged, Date.now());
-    render();
-
-    if (hadSynced && freshTop.length) notifyNew(freshTop);
-  } finally { syncing = false; }
-}
-
-render();
-checkUpdates();
-setInterval(() => { if (!document.hidden) checkUpdates(); }, POLL_MS);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdates(); });
+})();
 </script>
 </body>
 </html>
