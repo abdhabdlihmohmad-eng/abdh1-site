@@ -4,61 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>إعلانات المالك — abnccgt</title>
+<title>مصدر الإشعارات — abnccgt</title>
 <style>
-  body{margin:0;background:#f8fafc;color:#0f172a;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;padding:28px 14px;}
+  body{margin:0;background:#f8fafc;color:#0f172a;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;padding:24px 14px;}
   .wrap{max-width:640px;margin:0 auto;}
   h1{margin:0 0 6px;font-size:20px;font-weight:800;}
   p{margin:0 0 18px;font-size:12px;color:#64748b;}
   .card{background:#fff;border:1px solid #e2e8f0;border-right:4px solid #2563eb;border-radius:14px;padding:14px 16px;margin-bottom:10px;}
-  .card.sec{border-right-color:#dc2626;}
-  .card.info{border-right-color:#059669;}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
-  .title{font-size:14px;font-weight:800;}
-  .date{font-size:11px;color:#64748b;}
+  .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;font-weight:800;}
+  .meta{font-size:11px;color:#64748b;}
   .body{font-size:13px;line-height:1.75;white-space:pre-line;}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>إعلانات وتحديثات التطبيق</h1>
-  <p>مصدر الإعلانات الرسمي (abnccgt.html) — قراءة فقط.</p>
-  <div id="list"></div>
+  <h1>إشعارات التطبيق</h1>
+  <p>لإضافة إشعار جديد: أضف عنصراً برقم تسلسلي (seq) أعلى من السابق داخل announcements-data.</p>
+  <div id="preview"></div>
 </div>
 
+<!-- أضف هنا فقط: seq (رقم تصاعدي) + title + body + type/date + url اختياري -->
 <script id="announcements-data" type="application/json">
 {
-  "version": 2,
-  "updatedAt": "2026-12-19",
   "items": [
     {
-      "id": "2026-12-19-06",
-      "type": "تحديث مهم",
+      "seq": 1,
+      "type": "تحديث",
       "date": "2026-12-19",
-      "title": "تفعيل الروابط المخفية والإشعارات الفورية",
-      "body": "أصبحت الإشعارات الجديدة تظهر في الأعلى مع إمكانية الزيارة المباشرة دون عرض الرابط في النص.",
+      "title": "إطلاق نظام الإشعارات المتسلسل",
+      "body": "تم تفعيل الترقيم التسلسلي والتحقق التلقائي من الإشعارات الجديدة.",
       "url": "https://abdhabdlihmohmad-eng.github.io/abdh1-site/"
     },
     {
-      "id": "2026-12-19-05",
-      "type": "تحديث مهم",
-      "date": "2026-12-19",
-      "title": "اختبار الجلب التلقائي من abnccgt.html",
-      "body": "إذا ظهر هذا الإشعار بعد فتح abnccak.html فهذا يعني أن الجلب التلقائي من GitHub يعمل بنجاح."
-    },
-    {
-      "id": "2026-12-19-02",
-      "type": "تنبيه أمني",
-      "date": "2026-12-19",
-      "title": "أهمية النسخة الاحتياطية المشفّرة",
-      "body": "يُنصح بتصدير نسخة احتياطية مشفّرة من الإعدادات والاحتفاظ بها في مكان آمن."
-    },
-    {
-      "id": "2026-12-19-03",
+      "seq": 2,
       "type": "أمان",
       "date": "2026-12-19",
-      "title": "حماية عرض البذرة والمفتاح الخاص",
-      "body": "تُخفى الأسرار افتراضياً ولا تُعرض لأي محفظة محفوظة إلا بعد تأكيد كلمة مرور الخزنة."
+      "title": "تنبيه النسخة الاحتياطية",
+      "body": "احتفظ بنسخة احتياطية مشفّرة للخزنة المحلية في مكان آمن."
+    },
+    {
+      "seq": 3,
+      "type": "خبر",
+      "date": "2026-12-19",
+      "title": "قراءة الإشعارات الطويلة بسهولة",
+      "body": "يمكن توسيع الإشعارات الطويلة داخل الصفحة لقراءتها كاملة ثم العودة لطيّها دون إرباك القائمة الرئيسية."
     }
   ]
 }
@@ -68,18 +57,15 @@
 (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   try {
-    const data = JSON.parse(document.getElementById("announcements-data").textContent);
-    const items = Array.isArray(data.items) ? data.items : [];
-    document.getElementById("list").innerHTML = items.map(n => {
-      const t = String(n.type || "");
-      const cls = t.includes("أمن") ? "sec" : t.includes("خبر") ? "info" : "";
-      return `<div class="card ${cls}">
-        <div class="top"><span class="title">${esc(n.title)}</span><span class="date">${esc(n.date)}</span></div>
+    const raw = JSON.parse(document.getElementById("announcements-data").textContent);
+    const items = (Array.isArray(raw.items) ? raw.items : []).sort((a, b) => Number(b.seq || 0) - Number(a.seq || 0));
+    document.getElementById("preview").innerHTML = items.map(n => `
+      <div class="card">
+        <div class="top"><span>#${esc(n.seq)} — ${esc(n.title)}</span><span class="meta">${esc(n.date || "")}</span></div>
         <div class="body">${esc(n.body)}</div>
-      </div>`;
-    }).join("");
+      </div>`).join("");
   } catch {
-    document.getElementById("list").textContent = "تعذر قراءة قائمة الإعلانات.";
+    document.getElementById("preview").textContent = "تعذر قراءة البيانات.";
   }
 })();
 </script>
